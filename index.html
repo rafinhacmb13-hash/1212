@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roleta a Dois — Modo TV</title>
+  <style>
+    :root {
+      --bg-1: #0b0710;
+      --bg-2: #160d20;
+      --card: rgba(28, 17, 40, 0.88);
+      --card-solid: #1c1128;
+      --border: rgba(255, 110, 165, 0.22);
+      --border-strong: rgba(255, 110, 165, 0.55);
+      --accent: #ff3b7f;
+      --accent-2: #a855f7;
+      --gold: #f5c26b;
+      --text: #faf6ff;
+      --muted: #c6b7d8;
+      --success: #34d399;
+      --radius: 22px;
+      --shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 59, 127, 0.18), transparent 42%),
+        radial-gradient(circle at 85% 80%, rgba(168, 85, 247, 0.20), transparent 45%),
+        linear-gradient(145deg, var(--bg-1) 0%, var(--bg-2) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Focus visibility for LG TV Remote D-Pad */
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 3px;
+      box-shadow: 0 0 0 6px rgba(245, 194, 107, 0.25);
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 32px;
+      background: rgba(11, 7, 16, 0.72);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      box-shadow: 0 8px 24px rgba(255, 59, 127, 0.35);
+    }
+
+    .brand-text h1 {
+      font-size: clamp(1.2rem, 1.8vw, 1.75rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .brand-text span {
+      font-size: clamp(0.75rem, 0.9vw, 0.9rem);
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 6px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 12px 26px;
+      border-radius: 12px;
+      font-size: clamp(0.95rem, 1.25vw, 1.2rem);
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(255, 59, 127, 0.35);
+    }
+
+    .tab-badge {
+      font-size: 0.85em;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    /* ACTIONS */
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: clamp(0.85rem, 1vw, 1rem);
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 59, 127, 0.16);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .icon-btn.active-toggle {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* MAIN STAGE (WIDESCREEN 16:9 TV LAYOUT) */
+    .stage {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(380px, 45%) 1fr;
+      gap: 32px;
+      padding: 24px 36px 20px;
+      align-items: center;
+      max-width: 1920px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* LEFT: WHEEL PANEL */
+    .wheel-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      position: relative;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: min(64vh, 42vw, 560px);
+      height: min(64vh, 42vw, 560px);
+      display: grid;
+      place-items: center;
+    }
+
+    .wheel-glow {
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 59, 127, 0.28), rgba(168, 85, 247, 0.12) 55%, transparent 72%);
+      filter: blur(18px);
+      pointer-events: none;
+    }
+
+    .pointer {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 20px solid transparent;
+      border-right: 20px solid transparent;
+      border-top: 36px solid var(--gold);
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.65));
+      z-index: 5;
+    }
+
+    .pointer::after {
+      content: "";
+      position: absolute;
+      top: -36px;
+      left: -8px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff3d1;
+    }
+
+    canvas#wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 8px rgba(255, 255, 255, 0.08),
+        0 0 0 12px rgba(255, 59, 127, 0.25),
+        0 24px 60px rgba(0, 0, 0, 0.65);
+      cursor: pointer;
+    }
+
+    .center-hub {
+      position: absolute;
+      width: 24%;
+      height: 24%;
+      min-width: 84px;
+      min-height: 84px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.3);
+      background: radial-gradient(circle at 30% 30%, #ff5c96, #9b2c87 75%, #4a124e);
+      color: #fff;
+      font-size: clamp(0.95rem, 1.3vw, 1.3rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      z-index: 4;
+      display: grid;
+      place-items: center;
+      text-transform: uppercase;
+    }
+
+    .center-hub:hover:not(:disabled) {
+      transform: scale(1.06);
+      box-shadow: 0 14px 36px rgba(255, 59, 127, 0.55);
+    }
+
+    .center-hub:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .spin-cta {
+      width: 100%;
+      max-width: 440px;
+      padding: 18px 28px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      color: #fff;
+      font-size: clamp(1.1rem, 1.5vw, 1.45rem);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 12px 34px rgba(255, 59, 127, 0.38);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+
+    .spin-cta:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 42px rgba(255, 59, 127, 0.52);
+    }
+
+    .spin-cta:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .remaining-line {
+      font-size: clamp(0.9rem, 1.1vw, 1.1rem);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .remaining-line strong {
+      color: var(--gold);
+    }
+
+    /* RIGHT: RESULT CARD */
+    .result-panel {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: clamp(24px, 3vw, 42px);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-height: min(72vh, 620px);
+      justify-content: space-between;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(255, 59, 127, 0.18);
+      border: 1px solid rgba(255, 59, 127, 0.45);
+      color: #ffd1e2;
+      font-size: clamp(0.85rem, 1.05vw, 1.05rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .round-counter {
+      color: var(--muted);
+      font-size: clamp(0.9rem, 1.1vw, 1.1rem);
+      font-weight: 600;
+    }
+
+    .result-title {
+      font-size: clamp(1.85rem, 3.1vw, 3.1rem);
+      font-weight: 900;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      background: linear-gradient(90deg, #ffffff 0%, #ffd3e6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .result-desc {
+      font-size: clamp(1.1rem, 1.55vw, 1.5rem);
+      line-height: 1.5;
+      color: #efe7fa;
+    }
+
+    .tip-box {
+      background: rgba(168, 85, 247, 0.14);
+      border-left: 4px solid var(--accent-2);
+      border-radius: 14px;
+      padding: 16px 20px;
+      font-size: clamp(0.98rem, 1.25vw, 1.22rem);
+      line-height: 1.45;
+      color: #e9d8ff;
+    }
+
+    .tip-box strong {
+      color: #fff;
+      display: block;
+      margin-bottom: 4px;
+      font-size: 0.9em;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .bonus-box {
+      background: linear-gradient(135deg, rgba(245, 194, 107, 0.16), rgba(255, 59, 127, 0.12));
+      border: 1px solid rgba(245, 194, 107, 0.45);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .bonus-icon {
+      font-size: clamp(1.5rem, 2vw, 2rem);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .bonus-content {
+      font-size: clamp(1rem, 1.3vw, 1.28rem);
+      line-height: 1.4;
+      color: #fff3d6;
+    }
+
+    .bonus-content strong {
+      display: block;
+      color: var(--gold);
+      font-size: 0.85em;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 3px;
+    }
+
+    /* TIMER BAR INSIDE CARD */
+    .timer-bar {
+      background: rgba(0, 0, 0, 0.34);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .timer-display {
+      font-size: clamp(1.8rem, 2.6vw, 2.6rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      color: #fff;
+      min-width: 115px;
+    }
+
+    .timer-display.done {
+      color: var(--success);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
+    }
+
+    .timer-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .t-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: clamp(0.88rem, 1.05vw, 1.05rem);
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .t-btn:hover {
+      background: rgba(255, 59, 127, 0.22);
+      border-color: var(--border-strong);
+    }
+
+    .t-btn.preset-active {
+      background: rgba(245, 194, 107, 0.22);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .t-btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      color: #fff;
+      padding: 10px 20px;
+    }
+
+    /* WELCOME / COMPLETE STATES */
+    .state-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 20px;
+      flex: 1;
+    }
+
+    .state-emoji {
+      font-size: clamp(2.6rem, 4vw, 4rem);
+    }
+
+    .shortcuts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .kbd-chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: clamp(0.82rem, 1vw, 0.98rem);
+      color: var(--muted);
+    }
+
+    .kbd-chip strong {
+      color: var(--gold);
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 3, 10, 0.8);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 24px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 84vh;
+      background: var(--card-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .history-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-right: 6px;
+    }
+
+    .history-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+
+    .history-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 10px;
+    }
+
+    .history-item-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .history-item-tag {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .history-item-bonus {
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .form-group input,
+    .form-group textarea,
+    .form-group select {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: #fff;
+      font-size: 1.05rem;
+      font-family: inherit;
+    }
+
+    .form-group select option {
+      background: #1c1128;
+      color: #fff;
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 78px;
+    }
+
+    .footer-hint {
+      text-align: center;
+      padding: 8px 20px 14px;
+      font-size: 0.9rem;
+      color: rgba(198, 183, 216, 0.65);
+    }
+
+    /* RESPONSIVE FALLBACK FOR MOBILE / TABLET */
+    @media (max-width: 980px) {
+      .topbar {
+        padding: 12px 16px;
+        justify-content: center;
+      }
+      .stage {
+        grid-template-columns: 1fr;
+        padding: 16px;
+        gap: 22px;
+      }
+      .wheel-wrap {
+        width: min(82vw, 380px);
+        height: min(82vw, 380px);
+      }
+      .card {
+        min-height: auto;
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">🔥</div>
+      <div class="brand-text">
+        <h1>Roleta a Dois</h1>
+        <span>Edição TV Widescreen · Sem Repetições</span>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="Categorias">
+      <button id="tab-preliminares" class="tab-btn active" type="button">
+        <span>✨ Preliminares</span>
+        <span id="badge-preliminares" class="tab-badge">26/26</span>
+      </button>
+      <button id="tab-posicoes" class="tab-btn" type="button">
+        <span>❤️ Posições</span>
+        <span id="badge-posicoes" class="tab-badge">26/26</span>
+      </button>
+    </nav>
+
+    <div class="actions">
+      <button id="btn-history" class="icon-btn" type="button">📜 Histórico (<span id="history-count">0</span>)</button>
+      <button id="btn-add" class="icon-btn" type="button">➕ Ideia</button>
+      <button id="btn-sound" class="icon-btn active-toggle" type="button">🔊 Som</button>
+      <button id="btn-fullscreen" class="icon-btn" type="button">⛶ Tela Cheia</button>
+      <button id="btn-reset" class="icon-btn" type="button">🔄 Reiniciar</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- LEFT: ROULETTE -->
+    <section class="wheel-panel">
+      <div class="wheel-wrap">
+        <div class="wheel-glow"></div>
+        <div class="pointer" aria-hidden="true"></div>
+        <canvas id="wheel" width="760" height="760"></canvas>
+        <button id="hub-spin" class="center-hub" type="button">Girar</button>
+      </div>
+
+      <button id="btn-spin" class="spin-cta" type="button">🎲 GIRAR ROLETA</button>
+      <p id="remaining-line" class="remaining-line">Restam <strong>26</strong> opções inéditas nesta aba</p>
+    </section>
+
+    <!-- RIGHT: RESULT CARD -->
+    <section class="result-panel">
+      <article id="result-card" class="card" aria-live="polite">
+        <!-- Populated dynamically -->
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer-hint">
+    Controle Remoto LG: <strong>OK / Enter</strong> gira a roleta · <strong>← / →</strong> troca a aba · <strong>Espaço</strong> inicia/pausa o cronômetro · <strong>Voltar / Esc</strong> fecha janelas
+  </footer>
+
+  <!-- HISTORY MODAL -->
+  <div id="modal-history" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="history-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="history-title">📜 Histórico da Noite</h2>
+        <button class="close-btn" data-close="modal-history" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </div>
+  </div>
+
+  <!-- ADD IDEA MODAL -->
+  <div id="modal-add" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="add-title">➕ Adicionar Ideia do Casal</h2>
+        <button class="close-btn" data-close="modal-add" type="button" aria-label="Fechar">✕</button>
+      </div>
+      <form id="add-form" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="form-group">
+          <label for="idea-cat">Onde entrar</label>
+          <select id="idea-cat">
+            <option value="preliminares">Preliminares</option>
+            <option value="posicoes">Posições</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="idea-title">Nome da ideia</label>
+          <input id="idea-title" type="text" required maxlength="60" placeholder="Ex: Massagem com óleo morno e venda" />
+        </div>
+        <div class="form-group">
+          <label for="idea-desc">Como fazer</label>
+          <textarea id="idea-desc" required maxlength="280" placeholder="Descreva o que vocês vão fazer..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="idea-tip">Dica extra (opcional)</label>
+          <input id="idea-tip" type="text" maxlength="160" placeholder="Ex: Capriche no gel lubrificante e vá sem pressa" />
+        </div>
+        <button class="spin-cta" style="max-width:none; padding:14px;" type="submit">Salvar na Roleta</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ========================
+         DATA: 26 PRELIMINARES + 26 POSIÇÕES + 26 CARTAS BÔNUS
+         ======================== */
+      const BASE_PRELIMINARES = [
+        {
+          title: "Venda + Mapa de Beijos",
+          desc: "Vende os olhos dela e percorra pescoço, clavícula, barriga e parte interna das coxas com beijos lentos, sem avisar onde será o próximo toque.",
+          tip: "Intercale beijos bem suaves com pequenas mordidas leves para aumentar o arrepio."
+        },
+        {
+          title: "Mãos Presas Acima da Cabeça",
+          desc: "Prenda os pulsos dela com um lenço macio (ou segure firmemente com uma das mãos) enquanto explora todo o corpo dela sem pressa.",
+          tip: "Ela só pode guiar com a voz — perguntar 'mais forte ou mais devagar?' deixa tudo mais quente."
+        },
+        {
+          title: "Sugador no Modo Provocação",
+          desc: "Aproxime o sugador de clitóris no nível mais baixo por 30 segundos, afaste devagar, beije a boca dela e volte subindo um nível.",
+          tip: "Use bastante gel lubrificante à base de água para o bocal deslizar macio."
+        },
+        {
+          title: "Edging com o Sugador",
+          desc: "Leve ela bem perto do orgasmo com o sugador e pause por 15 segundos mantendo o beijo no pescoço. Repita o ciclo duas vezes antes de liberar.",
+          tip: "Segurar o clímax duas vezes costuma deixar a chegada final muito mais intensa."
+        },
+        {
+          title: "Estímulo Anal Suave com Gel",
+          desc: "Com ela relaxada de bruços ou de ladinho, aplique bastante gel lubrificante e faça movimentos circulares lentos com a ponta do dedo por fora.",
+          tip: "Se ela relaxar e gemer curtindo, avance bem devagar no ritmo da respiração dela."
+        },
+        {
+          title: "Primeira Adaptação do Plug Pequeno",
+          desc: "Capriche no gel lubrificante, encoste o plug pequeno devagar enquanto ela solta o ar pela boca e deixe o corpo dela se acostumar por 1 minuto.",
+          tip: "Combine com beijos ou o sugador no nível baixo — o relaxamento acontece muito mais rápido."
+        },
+        {
+          title: "Contraste de Gelo e Boca Quente",
+          desc: "Com ela vendada, passe um cubo de gelo nos seios, barriga e coxas, seguindo imediatamente com a sua boca bem quente no mesmo caminho.",
+          tip: "A alternância de temperatura deixa a pele super sensível para o resto da noite."
+        },
+        {
+          title: "Oral Sem Pressa com Mãos Presas",
+          desc: "Com os pulsos dela presos ou apoiados acima da cabeça, faça sexo oral demorado alternando ritmo lento e sucção suave.",
+          tip: "Mantenha contato visual de vez em quando — a entrega dela nesse ângulo é incrível."
+        },
+        {
+          title: "Oral Nela + Dedo no Ritmo",
+          desc: "Combine o sexo oral no clitóris com movimentos lentos dos dedos por dentro, buscando a parede frontal (ponto G) em ritmo crescente.",
+          tip: "Mantenha a língua constante quando perceber a respiração dela acelerar."
+        },
+        {
+          title: "Oral Nele com Provocação",
+          desc: "Ela assume o controle total no oral, variando a velocidade e usando as mãos com bastante lubrificante enquanto você só pode assistir e sentir.",
+          tip: "Você não pode tocar nela durante o tempo do cronômetro — só aproveitar."
+        },
+        {
+          title: "69 em Câmera Lenta",
+          desc: "Deitados de lado (mais confortável que por cima), façam oral simultâneo sem pressa, focando em respiração e ritmo sincronizado.",
+          tip: "De ladinho ninguém cansa o pescoço e o controle da pressão fica perfeito."
+        },
+        {
+          title: "Massagem Tântrica nas Coxas",
+          desc: "Com óleo ou gel morno nas mãos, massageie lombar, bumbum e parte interna das coxas chegando bem perto da intimidade, mas sem tocar direto nos primeiros 2 minutos.",
+          tip: "A expectativa de quase tocar multiplica a excitação antes mesmo da penetração."
+        },
+        {
+          title: "Sussurros no Ouvido Vendada",
+          desc: "Com ela de olhos vendados, encoste os lábios perto da orelha e conte exatamente o que você vai fazer com ela nos próximos minutos.",
+          tip: "Falar baixinho enquanto acaricia a cintura cria um clima imediato de tensão gostosa."
+        },
+        {
+          title: "Striptease Privado a Dois",
+          desc: "Tirem a roupa um do outro peça por peça, bem devagar — a cada peça que sai, um beijo longo em uma parte nova do corpo.",
+          tip: "Proibido tirar duas peças seguidas sem uma pausa para carinho."
+        },
+        {
+          title: "Sugador Enquanto Você Beija",
+          desc: "Coloque o sugador no clitóris dela no nível médio enquanto você beija intensamente a boca e o pescoço dela, sentindo o corpo arrepiar.",
+          tip: "Ela pode segurar a sua mão para controlar a intensidade do brinquedo."
+        },
+        {
+          title: "Toque Guiado (Mão Sobre Mão)",
+          desc: "Coloque a mão dela sobre a sua para que ela mostre exatamente a pressão, a velocidade e o lugar onde prefere ser tocada hoje.",
+          tip: "Funciona super bem tanto com os dedos quanto segurando o sugador juntos."
+        },
+        {
+          title: "Chuva de Beijos de Bruços",
+          desc: "Ela deita de bruços com um travesseiro sob o quadril. Percorra das costas até atrás dos joelhos com beijos, sopros quentes e carícias.",
+          tip: "Essa posição também é ótima para testar carinho suave no bumbum com gel."
+        },
+        {
+          title: "Troca de Comando (2 Minutos)",
+          desc: "Durante o tempo do cronômetro, ela manda em tudo: diz onde quer ser beijada, tocada ou provocada. Você só obedece.",
+          tip: "Sem pressa — cumpra cada pedido exatamente no ritmo que ela pedir."
+        },
+        {
+          title: "Esfrega-Esfrega Sem Penetrar",
+          desc: "Corpo colado no corpo, com bastante lubrificante, provocando o contato íntimo sem penetrar ainda — só sentindo o calor e a pressão.",
+          tip: "Segurar a penetração por 2 minutos faz a hora de entrar ficar muito mais intensa."
+        },
+        {
+          title: "Mãos Amarradas + Sugador Surpresa",
+          desc: "Com os olhos dela vendados e as mãos presas, alterne toques leves com os dedos e breves pulsos do sugador em áreas próximas antes de ir ao clitóris.",
+          tip: "Comece no nível 1 para ela sentir a vibração crescendo aos poucos."
+        },
+        {
+          title: "Beijo Longo na Parede",
+          desc: "Encoste ela na parede do quarto, segure firme na cintura ou na coxa e capriche no beijo intenso com pegada firme.",
+          tip: "Levantar uma das pernas dela na sua cintura já prepara o clima para a cama."
+        },
+        {
+          title: "Atenção Total nos Seios",
+          desc: "Dedique o tempo inteiro do cronômetro aos seios e mamilos: sopros quentes, língua em círculos, sucção suave e carícias firmes.",
+          tip: "Enquanto uma mão explora os seios, a outra pode deslizar devagar pelas coxas."
+        },
+        {
+          title: "Banho de Sopro Quente e Arrepio",
+          desc: "Passe as pontas das unhas bem de leve pelas costas, barriga e coxas, intercalando com sopros quentes bem próximos da pele.",
+          tip: "Ideal para fazer com ela vendada — o corpo inteiro arrepia."
+        },
+        {
+          title: "Preliminar com Plug + Carinho Livre",
+          desc: "Se ela topar, coloque o plug pequeno com bastante gel e faça apenas beijos e carinho no clitóris por alguns minutos antes de qualquer penetração.",
+          tip: "A sensação de preenchimento soma direto ao prazer do toque na frente."
+        },
+        {
+          title: "Desafio do Silêncio",
+          desc: "Provoque ela (com a boca, dedos ou sugador) enquanto ela tenta não soltar nenhum gemido por 1 minuto inteiro.",
+          tip: "Tentar segurar o som quase sempre faz o corpo tensionar e sentir tudo em dobro."
+        },
+        {
+          title: "Aquecimento Espelhado",
+          desc: "Sentados frente a frente, bem perto, cada um toca o próprio corpo enquanto olha nos olhos do outro — depois trocam as mãos.",
+          tip: "Além de excitante, mostra na hora o ritmo exato que o outro gosta."
+        }
+      ];
+
+      const BASE_POSICOES = [
+        {
+          title: "De Quatro Clássica (Doggy)",
+          desc: "Ela apoiada de quatro e você por trás ditando o ritmo, com as mãos firmes na cintura ou nos quadris.",
+          tip: "Ótima para encaixar o dedo com gel ou o plug pequeno — e você ainda pode alcançar o clitóris dela."
+        },
+        {
+          title: "De Quatro com Travesseiro",
+          desc: "Coloque um ou dois travesseiros sob a barriga e o quadril dela para deixar o apoio bem confortável e o ângulo mais profundo.",
+          tip: "Deixa as mãos livres para segurar o sugador de clitóris enquanto vocês mantêm o ritmo."
+        },
+        {
+          title: "De Quatro + Venda nos Olhos",
+          desc: "Na posição de quatro, vende os olhos dela para que ela só sinta a pegada, a velocidade e cada toque surpresa.",
+          tip: "Alterne movimentos bem lentos e profundos com sequências mais rápidas."
+        },
+        {
+          title: "Conchinha Íntima (De Ladinho)",
+          desc: "Os dois deitados de lado, corpo totalmente encaixado por trás, em um ritmo bem colado e envolvente.",
+          tip: "Uma das posições mais confortáveis para usar o plug pequeno e o sugador ao mesmo tempo."
+        },
+        {
+          title: "Cavalgada Clássica (Ela Por Cima)",
+          desc: "Você deitado de costas enquanto ela sobe por cima e controla 100% do ângulo, da profundidade e da velocidade.",
+          tip: "Ela pode deslizar para frente e para trás em vez de só subir e descer — estimula muito mais o clitóris."
+        },
+        {
+          title: "Cavalgada com Sugador",
+          desc: "Ela por cima no ritmo dela, segurando o sugador no clitóris enquanto você segura firme na cintura e acaricia os seios.",
+          tip: "Combinação quase infalível para um orgasmo intenso e sincronizado."
+        },
+        {
+          title: "Cavalgada Invertida",
+          desc: "Ela por cima de costas para você, apoiando as mãos nas suas pernas para ditar o ritmo com visual privilegiado.",
+          tip: "Você tem acesso fácil para acariciar as costas, o bumbum ou dar estímulo suave com gel."
+        },
+        {
+          title: "Papai e Mamãe Elevado",
+          desc: "Ela deitada de costas com um travesseiro sob o bumbum, mudando o ângulo da penetração para ficar mais intenso e encaixado.",
+          tip: "Excelente para beijar muito na boca e manter olho no olho."
+        },
+        {
+          title: "Pernas nos Ombros",
+          desc: "Ela deitada de costas com as pernas apoiadas nos seus ombros, permitindo penetração profunda e visual completo.",
+          tip: "Use bastante lubrificante e comece devagar até achar o ângulo mais gostoso para ela."
+        },
+        {
+          title: "Beira da Cama (Em Pé)",
+          desc: "Ela deitada de costas bem na beirada da cama com as pernas abertas ou nos seus ombros, enquanto você fica de pé na altura perfeita.",
+          tip: "Dá muito controle de força e ritmo, e ela pode usar o sugador com facilidade."
+        },
+        {
+          title: "Beira da Cama de Bruços",
+          desc: "Ela apoiada de bruços na beirada da cama com os pés no chão e você por trás em pé, com pegada firme na cintura.",
+          tip: "Ângulo super diferente do de quatro tradicional — e bem confortável para os joelhos."
+        },
+        {
+          title: "Lótus (Abraçados Sentados)",
+          desc: "Você sentado com as pernas cruzadas ou estendidas e ela sentada no seu colo de frente, pernas envolvendo sua cintura.",
+          tip: "Máxima proximidade: beijos no pescoço, respiração colada e ritmo lento e profundo."
+        },
+        {
+          title: "A Preguiçosa (De Bruços Colada)",
+          desc: "Ela deitada de bruços com as pernas esticadas (e um travesseiro fino sob a pélvis) e você por cima acompanhando o corpo dela.",
+          tip: "Proporciona contato bem justo e é maravilhosa com o plug pequeno já adaptado."
+        },
+        {
+          title: "Tesoura Lateral",
+          desc: "Deitados de frente um para o outro, pernas entrelaçadas de lado, mantendo um ritmo macio e bem próximo.",
+          tip: "Permite beijar, olhar nos olhos e usar as mãos livres para acariciar o clitóris."
+        },
+        {
+          title: "Na Poltrona ou Sofá (De Frente)",
+          desc: "Você sentado na poltrona ou sofá e ela por cima de frente, usando o encosto para apoio e ditando o movimento.",
+          tip: "Sair da cama renova o clima na hora — aproveite para beijar o pescoço e os seios."
+        },
+        {
+          title: "Na Poltrona ou Sofá (De Costas)",
+          desc: "Você sentado e ela sentada no seu colo de costas para você, apoiando os pés no chão para controlar o ritmo.",
+          tip: "Deixa suas mãos livres para abraçar pela frente e usar o sugador nela."
+        },
+        {
+          title: "Encostada na Parede",
+          desc: "Em pé, com ela apoiada de costas na parede (ou de frente para a parede apoiando as mãos), em um ritmo cheio de pegada.",
+          tip: "Se ela ficar de frente para a parede, o apoio fica super estável e confortável."
+        },
+        {
+          title: "Mãos Presas no Papai e Mamãe",
+          desc: "Ela deitada de costas com as mãos presas (ou seguradas por você acima da cabeça) enquanto você dita o ritmo olhando nos olhos dela.",
+          tip: "Alterne ritmo bem devagar com momentos mais intensos para provocar."
+        },
+        {
+          title: "Tripla Sensação (Conchinha + Plug + Sugador)",
+          desc: "De ladinho em conchinha, com o plug pequeno já adaptado, penetração calma e o sugador trabalhando no clitóris.",
+          tip: "Vá no ritmo dela — a soma das três sensações costuma levar ao clímax rápido."
+        },
+        {
+          title: "A Ponte Suave (Quadril Elevado)",
+          desc: "Ela deitada de costas eleva levemente o quadril apoiando os pés no colchão, criando um ângulo perfeito para o ponto G.",
+          tip: "Segure firme nos quadris dela para ajudar a sustentar e manter o ritmo."
+        },
+        {
+          title: "Joelho no Colchão (Meio Lado)",
+          desc: "Ela deitada quase de barriga para cima, girando só o quadril de lado com uma perna dobrada, enquanto você ajoelha entre as pernas.",
+          tip: "Super confortável, zero cansaço e ótimo acesso para o sugador."
+        },
+        {
+          title: "Cadeira Quente (Cavalgar Inclinada)",
+          desc: "Ela por cima inclinada bem para frente, peito colado no seu, fazendo movimentos curtos de rebolado em vez de subir muito.",
+          tip: "O atrito contínuo na região do clitóris torna essa variação uma das favoritas."
+        },
+        {
+          title: "De Quatro com Mãos Presas",
+          desc: "Ela apoiada nos antebraços (mais baixo na frente e quadril mais alto) com os pulsos suavemente presos juntos à frente.",
+          tip: "Apoiar os ombros em um travesseiro deixa a posição bem macia e muito excitante."
+        },
+        {
+          title: "O Abraço Invertido",
+          desc: "Ela deitada de bruços na cama e você deita sobre ela apoiando o peso nos antebraços, sussurrando no ouvido durante cada movimento.",
+          tip: "A sensação de peso suave e intimidade próxima deixa tudo muito envolvente."
+        },
+        {
+          title: "Pé na Cama (Ângulo Aberto)",
+          desc: "Você ajoelhado e ela deitada de costas com uma perna esticada e a outra dobrada apoiada no seu peito ou ombro.",
+          tip: "Muda completamente o ponto de contato interno e abre espaço para as mãos."
+        },
+        {
+          title: "Grand Finale (Escolha Livre com Ritmo Duplo)",
+          desc: "Escolham juntos a posição favorita de vocês dois agora — comecem 1 minuto bem devagar e terminem no ritmo que o corpo pedir.",
+          tip: "Vale somar sugador, venda ou o que deixou vocês mais excitados na noite!"
+        }
+      ];
+
+      const BASE_BONUS = [
+        "🔥 Ritmo em câmera lenta pelos primeiros 45 segundos.",
+        "🙈 Faça esta rodada com ela de olhos vendados.",
+        "💬 Sussurre algo bem safado no ouvido dela no meio da rodada.",
+        "⚡ Adicione o sugador de clitóris no nível baixo ou médio.",
+        "✋ Segure os pulsos dela acima da cabeça por 30 segundos.",
+        "❄️ Passe um pouco de gel lubrificante geladinho antes de começar.",
+        "💋 Proibido parar de beijar o pescoço ou a boca durante o tempo.",
+        "🤫 Tentem fazer a rodada inteira quase sem barulho (só respiração).",
+        "🎯 Edging: quando chegar perto, pause 15 segundos e volte.",
+        "👑 Ela dá as ordens de velocidade: 'mais devagar' ou 'mais forte'.",
+        "👀 Contato visual obrigatório por pelo menos 20 segundos seguidos.",
+        "💧 Capriche no gel lubrificante antes de iniciar a rodada.",
+        "🫶 Mão firme na cintura ou na nuca durante toda a rodada.",
+        "🔄 Invertam quem dita o ritmo na metade do cronômetro.",
+        "✨ Se ela topar, acrescente carinho suave com gel atrás.",
+        "🌬️ Dê 3 sopros quentes bem perto da pele antes do próximo toque.",
+        "🎶 Aumentem um pouco o ritmo a cada 30 segundos do cronômetro.",
+        "🛏️ Usem um travesseiro embaixo do quadril dela para melhorar o ângulo.",
+        "❤️ Comece com 30 segundos só de beijos intensos antes de continuar.",
+        "🖐️ Uma das suas mãos não pode sair do bumbum dela nesta rodada.",
+        "🔊 Vale gemer sem se segurar — quanto mais som, melhor.",
+        "💎 Se já estiverem no clima, testem o plug pequeno com bastante gel.",
+        "⏱️ Quando o cronômetro zerar, ganhem 30 segundos extras no ritmo máximo.",
+        "🌡️ Alterne 20 segundos bem suaves com 20 segundos bem intensos.",
+        "🤝 Ela guia a sua mão exatamente onde quer sentir mais prazer.",
+        "🌟 Bônus Livre: quem girou a roleta escolhe um detalhe extra para a rodada!"
+      ];
+
+      /* ========================
+         STATE
+         ======================== */
+      const SLICE_COLORS = [
+        '#c02669', '#7c2d9e', '#d93870', '#5b21b6',
+        '#b91c5c', '#6d28d9', '#e11d74', '#86198f'
+      ];
+
+      let customItems = { preliminares: [], posicoes: [] };
+      try {
+        const saved = localStorage.getItem('roleta_a_dois_custom_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.preliminares) && Array.isArray(parsed.posicoes)) {
+            customItems = parsed;
+          }
+        }
+      } catch (e) {}
+
+      let activeTab = 'preliminares';
+      let pools = {
+        preliminares: [],
+        posicoes: []
+      };
+      let bonusPool = [];
+      let historyLog = [];
+      let roundCount = 0;
+      let currentResult = null;
+      let isSpinning = false;
+      let currentRotation = 0;
+      let soundEnabled = true;
+
+      // Timer state
+      let timerPresetSec = 120;
+      let timerRemainingSec = 120;
+      let timerRunning = false;
+      let timerInterval = null;
+
+      // Audio context
+      let audioCtx = null;
+
+      /* ========================
+         DOM REFERENCES
+         ======================== */
+      const canvas = document.getElementById('wheel');
+      const ctx = canvas.getContext('2d');
+      const tabPrelim = document.getElementById('tab-preliminares');
+      const tabPos = document.getElementById('tab-posicoes');
+      const badgePrelim = document.getElementById('badge-preliminares');
+      const badgePos = document.getElementById('badge-posicoes');
+      const btnSpin = document.getElementById('btn-spin');
+      const hubSpin = document.getElementById('hub-spin');
+      const remainingLine = document.getElementById('remaining-line');
+      const resultCard = document.getElementById('result-card');
+      const btnHistory = document.getElementById('btn-history');
+      const historyCountEl = document.getElementById('history-count');
+      const btnAdd = document.getElementById('btn-add');
+      const btnSound = document.getElementById('btn-sound');
+      const btnFullscreen = document.getElementById('btn-fullscreen');
+      const btnReset = document.getElementById('btn-reset');
+      const modalHistory = document.getElementById('modal-history');
+      const historyListEl = document.getElementById('history-list');
+      const modalAdd = document.getElementById('modal-add');
+      const addForm = document.getElementById('add-form');
+
+      /* ========================
+         AUDIO SYNTH (NO EXTERNAL FILES)
+         ======================== */
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        try {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function playTick() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        try {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520 + Math.random() * 120, ac.currentTime);
+          gain.gain.setValueAtTime(0.055, ac.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + 0.045);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start();
+          osc.stop(ac.currentTime + 0.05);
+        } catch (e) {}
+      }
+
+      function playWinChord() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        try {
+          const notes = [440, 554.37, 659.25, 880];
+          notes.forEach((freq, idx) => {
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = 'sine';
+            const t = ac.currentTime + idx * 0.07;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.08, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(t);
+            osc.stop(t + 0.58);
+          });
+        } catch (e) {}
+      }
+
+      function playTimerBell() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        try {
+          [660, 880, 660].forEach((freq, idx) => {
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = 'sine';
+            const t = ac.currentTime + idx * 0.22;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.12, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(t);
+            osc.stop(t + 0.38);
+          });
+        } catch (e) {}
+      }
+
+      /* ========================
+         POOL MANAGEMENT
+         ======================== */
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      function getAllForTab(tab) {
+        const base = tab === 'preliminares' ? BASE_PRELIMINARES : BASE_POSICOES;
+        return base.concat(customItems[tab] || []);
+      }
+
+      function initPools(resetAll = true) {
+        if (resetAll) {
+          pools.preliminares = shuffle(getAllForTab('preliminares'));
+          pools.posicoes = shuffle(getAllForTab('posicoes'));
+          bonusPool = shuffle(BASE_BONUS);
+          historyLog = [];
+          roundCount = 0;
+          currentResult = null;
+          stopTimer();
+        }
+        updateBadges();
+        drawWheel();
+        renderCard();
+      }
+
+      function resetActiveTab() {
+        pools[activeTab] = shuffle(getAllForTab(activeTab));
+        updateBadges();
+        drawWheel();
+        renderCard();
+      }
+
+      function drawBonusCard() {
+        if (bonusPool.length === 0) {
+          bonusPool = shuffle(BASE_BONUS);
+        }
+        return bonusPool.pop();
+      }
+
+      function updateBadges() {
+        const totalP = getAllForTab('preliminares').length;
+        const totalPos = getAllForTab('posicoes').length;
+        badgePrelim.textContent = `${pools.preliminares.length}/${totalP}`;
+        badgePos.textContent = `${pools.posicoes.length}/${totalPos}`;
+        historyCountEl.textContent = String(historyLog.length);
+
+        const rem = pools[activeTab].length;
+        const label = activeTab === 'preliminares' ? 'preliminares' : 'posições';
+        if (rem > 0) {
+          remainingLine.innerHTML = `Restam <strong>${rem}</strong> ${label} inéditas nesta aba`;
+          btnSpin.disabled = isSpinning;
+          hubSpin.disabled = isSpinning;
+        } else {
+          remainingLine.innerHTML = `Todas as ${label} desta aba já foram sorteadas!`;
+          btnSpin.disabled = true;
+          hubSpin.disabled = true;
+        }
+      }
+
+      /* ========================
+         CANVAS WHEEL RENDERING
+         ======================== */
+      function drawWheel() {
+        const list = pools[activeTab];
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+        const r = Math.min(cx, cy) - 10;
+
+        ctx.clearRect(0, 0, w, h);
+
+        if (list.length === 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fillStyle = '#241436';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(245, 194, 107, 0.5)';
+          ctx.lineWidth = 6;
+          ctx.stroke();
+
+          ctx.fillStyle = '#faf6ff';
+          ctx.font = 'bold 34px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('Aba Completa! 🎉', cx, cy - 18);
+          ctx.fillStyle = '#c6b7d8';
+          ctx.font = '22px -apple-system, BlinkMacSystemFont, sans-serif';
+          ctx.fillText('Troque a aba ou reinicie', cx, cy + 26);
+          ctx.restore();
+          return;
+        }
+
+        const n = list.length;
+        const sliceAngle = (Math.PI * 2) / n;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(currentRotation);
+
+        for (let i = 0; i < n; i++) {
+          const start = i * sliceAngle;
+          const end = start + sliceAngle;
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, r, start, end);
+          ctx.closePath();
+
+          ctx.fillStyle = SLICE_COLORS[i % SLICE_COLORS.length];
+          ctx.fill();
+
+          if (n > 1) {
+            ctx.strokeStyle = 'rgba(11, 7, 16, 0.55)';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          }
+
+          // Slice label (shortened cleanly for high legibility on TV)
+          ctx.save();
+          ctx.rotate(start + sliceAngle / 2);
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#ffffff';
+
+          const fontSize = n > 20 ? 18 : n > 12 ? 21 : 25;
+          ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, sans-serif`;
+
+          let label = list[i].title;
+          const maxChars = n > 18 ? 19 : 24;
+          if (label.length > maxChars) {
+            label = label.slice(0, maxChars - 1).trim() + '…';
+          }
+          ctx.shadowColor = 'rgba(0,0,0,0.6)';
+          ctx.shadowBlur = 4;
+          ctx.fillText(label, r - 24, 0);
+          ctx.restore();
+        }
+
+        // Subtle outer ring highlight
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      /* ========================
+         SPIN LOGIC (EXACT POINTER ALIGNMENT)
+         ======================== */
+      function spinWheel() {
+        const list = pools[activeTab];
+        if (isSpinning || list.length === 0) return;
+
+        ensureAudio();
+        isSpinning = true;
+        btnSpin.disabled = true;
+        hubSpin.disabled = true;
+
+        const n = list.length;
+        const winIndex = Math.floor(Math.random() * n);
+        const sliceAngle = (Math.PI * 2) / n;
+
+        // Pointer sits at -PI/2 (12 o'clock). Align winning slice center under pointer.
+        const jitter = n > 1 ? (Math.random() - 0.5) * sliceAngle * 0.55 : 0;
+        const desiredMod = ((-Math.PI / 2) - (winIndex + 0.5) * sliceAngle + jitter) % (Math.PI * 2);
+        const normalizedDesired = (desiredMod + Math.PI * 2) % (Math.PI * 2);
+        const normalizedCurrent = ((currentRotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+
+        let delta = normalizedDesired - normalizedCurrent;
+        if (delta <= 0) delta += Math.PI * 2;
+
+        const extraTurns = (5 + Math.floor(Math.random() * 3)) * Math.PI * 2;
+        const startRot = currentRotation;
+        const totalDelta = extraTurns + delta;
+        const duration = 4200;
+        const startTime = performance.now();
+
+        let lastSlicePassed = -1;
+
+        function animate(now) {
+          const elapsed = now - startTime;
+          const t = Math.min(elapsed / duration, 1);
+          // Quartic ease-out for smooth realistic deceleration
+          const eased = 1 - Math.pow(1 - t, 4);
+          currentRotation = startRot + totalDelta * eased;
+
+          // Tick audio when crossing slice boundaries
+          if (n > 1) {
+            const pointerAngle = ((-Math.PI / 2 - currentRotation) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+            const sliceIdx = Math.floor(pointerAngle / sliceAngle);
+            if (sliceIdx !== lastSlicePassed) {
+              lastSlicePassed = sliceIdx;
+              playTick();
+            }
+          }
+
+          drawWheel();
+
+          if (t < 1) {
+            requestAnimationFrame(animate);
+          } else {
+            finishSpin(winIndex);
+          }
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      function finishSpin(winIndex) {
+        const list = pools[activeTab];
+        const chosen = list.splice(winIndex, 1)[0];
+        const bonus = drawBonusCard();
+        roundCount += 1;
+
+        currentResult = {
+          round: roundCount,
+          category: activeTab === 'preliminares' ? 'Preliminar' : 'Posição',
+          title: chosen.title,
+          desc: chosen.desc,
+          tip: chosen.tip,
+          bonus: bonus
+        };
+
+        historyLog.unshift(currentResult);
+
+        isSpinning = false;
+        resetTimerToPreset();
+        playWinChord();
+        updateBadges();
+        drawWheel();
+        renderCard();
+      }
+
+      /* ========================
+         TIMER LOGIC
+         ======================== */
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function stopTimer() {
+        timerRunning = false;
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function resetTimerToPreset() {
+        stopTimer();
+        timerRemainingSec = timerPresetSec;
+      }
+
+      function toggleTimer() {
+        if (!currentResult) return;
+        ensureAudio();
+        if (timerRunning) {
+          stopTimer();
+        } else {
+          if (timerRemainingSec <= 0) {
+            timerRemainingSec = timerPresetSec;
+          }
+          timerRunning = true;
+          timerInterval = setInterval(() => {
+            timerRemainingSec -= 1;
+            if (timerRemainingSec <= 0) {
+              timerRemainingSec = 0;
+              stopTimer();
+              playTimerBell();
+            }
+            updateTimerDOM();
+          }, 1000);
+        }
+        updateTimerDOM();
+      }
+
+      function setTimerPreset(seconds) {
+        timerPresetSec = seconds;
+        resetTimerToPreset();
+        updateTimerDOM();
+      }
+
+      function updateTimerDOM() {
+        const display = document.getElementById('timer-display');
+        const toggleBtn = document.getElementById('timer-toggle');
+        if (!display || !toggleBtn) return;
+
+        display.textContent = formatTime(timerRemainingSec);
+        display.classList.toggle('done', timerRemainingSec === 0);
+        toggleBtn.textContent = timerRunning ? '⏸ Pausar' : (timerRemainingSec === 0 ? '▶ Recomeçar' : '▶ Iniciar');
+
+        document.querySelectorAll('[data-preset]').forEach((btn) => {
+          const val = Number(btn.getAttribute('data-preset'));
+          btn.classList.toggle('preset-active', val === timerPresetSec);
+        });
+      }
+
+      /* ========================
+         CARD RENDERING
+         ======================== */
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderCard() {
+        const list = pools[activeTab];
+
+        if (list.length === 0 && !currentResult) {
+          resultCard.innerHTML = `
+            <div class="state-box">
+              <div class="state-emoji">🥂</div>
+              <h2 class="result-title">Vocês completaram tudo!</h2>
+              <p class="result-desc">Todas as opções desta aba já saíram nesta noite sem nenhuma repetição.</p>
+              <button id="btn-reset-tab-inline" class="spin-cta" type="button">🔄 Reembaralhar esta aba</button>
+            </div>
+          `;
+          document.getElementById('btn-reset-tab-inline').addEventListener('click', resetActiveTab);
+          return;
+        }
+
+        if (!currentResult) {
+          resultCard.innerHTML = `
+            <div class="state-box">
+              <span class="pill">✨ Pronto para começar</span>
+              <h2 class="result-title">Gire a roleta e deixe o clima mandar</h2>
+              <p class="result-desc">
+                São <strong>26 preliminares</strong> e <strong>26 posições</strong> sempre ativas — incluindo venda, mãos presas, sugador, gelo e opções suaves com o plug pequeno. Nenhuma se repete na mesma noite.
+              </p>
+              <div class="shortcuts">
+                <div class="kbd-chip"><strong>OK / Enter</strong> Girar roleta</div>
+                <div class="kbd-chip"><strong>← / →</strong> Trocar aba</div>
+                <div class="kbd-chip"><strong>Espaço</strong> Iniciar cronômetro</div>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const r = currentResult;
+        const exhaustedBanner = list.length === 0
+          ? `<div class="tip-box" style="border-left-color: var(--gold); background: rgba(245, 194, 107, 0.12);">
+               <strong>🎉 Última carta desta aba!</strong>
+               Troque para a outra aba no topo ou clique em Reiniciar para jogar de novo.
+             </div>`
+          : '';
+
+        resultCard.innerHTML = `
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="card-header">
+              <span class="pill">${r.category === 'Preliminar' ? '✨ Preliminar' : '❤️ Posição'}</span>
+              <span class="round-counter">Rodada #${r.round}</span>
+            </div>
+
+            <h2 class="result-title">${escapeHTML(r.title)}</h2>
+            <p class="result-desc">${escapeHTML(r.desc)}</p>
+
+            ${r.tip ? `
+              <div class="tip-box">
+                <strong>💡 Dica para ficar ainda melhor</strong>
+                ${escapeHTML(r.tip)}
+              </div>
+            ` : ''}
+
+            <div class="bonus-box">
+              <div class="bonus-icon">🃏</div>
+              <div class="bonus-content">
+                <strong>Carta Bônus · Toque Especial</strong>
+                ${escapeHTML(r.bonus)}
+              </div>
+            </div>
+
+            ${exhaustedBanner}
+          </div>
+
+          <div class="timer-bar">
+            <div id="timer-display" class="timer-display">${formatTime(timerRemainingSec)}</div>
+            <div class="timer-controls">
+              <button class="t-btn" data-preset="60" type="button">1m</button>
+              <button class="t-btn" data-preset="120" type="button">2m</button>
+              <button class="t-btn" data-preset="180" type="button">3m</button>
+              <button class="t-btn" data-preset="300" type="button">5m</button>
+              <button id="timer-toggle" class="t-btn primary" type="button">▶ Iniciar</button>
+              <button id="timer-reset" class="t-btn" type="button">↺</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('timer-toggle').addEventListener('click', toggleTimer);
+        document.getElementById('timer-reset').addEventListener('click', () => {
+          resetTimerToPreset();
+          updateTimerDOM();
+        });
+        resultCard.querySelectorAll('[data-preset]').forEach((btn) => {
+          btn.addEventListener('click', () => setTimerPreset(Number(btn.getAttribute('data-preset'))));
+        });
+        updateTimerDOM();
+      }
+
+      /* ========================
+         MODALS & ACTIONS
+         ======================== */
+      function switchTab(tab) {
+        if (isSpinning || activeTab === tab) return;
+        activeTab = tab;
+        tabPrelim.classList.toggle('active', tab === 'preliminares');
+        tabPos.classList.toggle('active', tab === 'posicoes');
+        updateBadges();
+        drawWheel();
+        if (!currentResult) renderCard();
+      }
+
+      function openModal(modal) {
+        modal.classList.add('open');
+      }
+
+      function closeAllModals() {
+        modalHistory.classList.remove('open');
+        modalAdd.classList.remove('open');
+      }
+
+      function isAnyModalOpen() {
+        return modalHistory.classList.contains('open') || modalAdd.classList.contains('open');
+      }
+
+      function renderHistoryModal() {
+        if (historyLog.length === 0) {
+          historyListEl.innerHTML = `<p style="color: var(--muted); font-size: 1.05rem;">Nenhuma rodada sorteada ainda. Gire a roleta para começar!</p>`;
+        } else {
+          historyListEl.innerHTML = historyLog.map((item) => `
+            <div class="history-item">
+              <div class="history-item-head">
+                <span class="history-item-title">#${item.round} · ${escapeHTML(item.title)}</span>
+                <span class="history-item-tag">${escapeHTML(item.category)}</span>
+              </div>
+              <div class="history-item-bonus">${escapeHTML(item.bonus)}</div>
+            </div>
+          `).join('');
+        }
+        openModal(modalHistory);
+      }
+
+      function toggleFullscreen() {
+        try {
+          if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen();
+          } else {
+            document.exitFullscreen();
+          }
+        } catch (e) {}
+      }
+
+      /* ========================
+         EVENT LISTENERS
+         ======================== */
+      tabPrelim.addEventListener('click', () => switchTab('preliminares'));
+      tabPos.addEventListener('click', () => switchTab('posicoes'));
+      btnSpin.addEventListener('click', spinWheel);
+      hubSpin.addEventListener('click', spinWheel);
+      canvas.addEventListener('click', spinWheel);
+
+      btnHistory.addEventListener('click', renderHistoryModal);
+      btnAdd.addEventListener('click', () => {
+        document.getElementById('idea-cat').value = activeTab;
+        openModal(modalAdd);
+        document.getElementById('idea-title').focus();
+      });
+
+      btnSound.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        btnSound.textContent = soundEnabled ? '🔊 Som' : '🔇 Mudo';
+        btnSound.classList.toggle('active-toggle', soundEnabled);
+        if (soundEnabled) ensureAudio();
+      });
+
+      btnFullscreen.addEventListener('click', toggleFullscreen);
+
+      btnReset.addEventListener('click', () => {
+        if (isSpinning) return;
+        initPools(true);
+      });
+
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', closeAllModals);
+      });
+
+      [modalHistory, modalAdd].forEach((backdrop) => {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) closeAllModals();
+        });
+      });
+
+      addForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cat = document.getElementById('idea-cat').value;
+        const title = document.getElementById('idea-title').value.trim();
+        const desc = document.getElementById('idea-desc').value.trim();
+        const tip = document.getElementById('idea-tip').value.trim();
+        if (!title || !desc) return;
+
+        const newItem = { title, desc, tip };
+        customItems[cat].push(newItem);
+        pools[cat].push(newItem);
+        pools[cat] = shuffle(pools[cat]);
+
+        try {
+          localStorage.setItem('roleta_a_dois_custom_v1', JSON.stringify(customItems));
+        } catch (err) {}
+
+        addForm.reset();
+        closeAllModals();
+        updateBadges();
+        drawWheel();
+      });
+
+      // LG TV Remote & Keyboard Shortcuts
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        const typing = tag === 'input' || tag === 'textarea' || tag === 'select';
+
+        if (e.key === 'Escape' || (e.key === 'Backspace' && !typing)) {
+          if (isAnyModalOpen()) {
+            e.preventDefault();
+            closeAllModals();
+          }
+          return;
+        }
+
+        if (typing || isAnyModalOpen()) return;
+
+        if (e.key === 'Enter') {
+          // If focus is NOT on another specific action button, Enter/OK spins the wheel
+          const focused = document.activeElement;
+          const isOtherButton = focused && focused.tagName === 'BUTTON' &&
+            focused !== btnSpin && focused !== hubSpin;
+          if (!isOtherButton) {
+            e.preventDefault();
+            spinWheel();
+          }
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          switchTab('preliminares');
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          switchTab('posicoes');
+        } else if (e.key === ' ' || e.code === 'Space') {
+          if (currentResult) {
+            e.preventDefault();
+            toggleTimer();
+          }
+        } else if (e.key.toLowerCase() === 'h') {
+          renderHistoryModal();
+        } else if (e.key.toLowerCase() === 'm') {
+          btnSound.click();
+        }
+      });
+
+      // Boot
+      initPools(true);
+    })();
+  </script>
+</body>
+</html>
